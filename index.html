@@ -2017,7 +2017,8 @@ const DataIndex = {
     const repo = location.pathname.split('/').filter(Boolean)[0];
     if(!owner || !repo) return false;
     try{
-      const api = `https://github.com{encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/HEAD?recursive=1`;
+      const apiBase = 'https://' + 'https://github.com';
+      const api = apiBase + encodeURIComponent(owner) + '/' + encodeURIComponent(repo) + '/git/trees/HEAD?recursive=1';
       const r = await fetch(api);
       if(!r.ok) return false;
       const data = await r.json();
