@@ -1977,6 +1977,54 @@ const DataIndex = {
   key(p){ return String(p).replace(/^\.?\//, '').toLowerCase(); },
   find(p){ return this.files.get(this.key(p)) || null; },                                  // real path of an existing file, else null
   list(dir){ return this.dirs.get(this.key(dir.endsWith('/') ? dir : dir + '/')) || null; }, // real file names of a folder, else null
+  _populateFromPaths(root, entries, files, dirs){
+    const normRoot = root.replace(/^\.?\//, '').replace(/\/?$/, '/');
+    const rootLc = normRoot.toLowerCase();
+    dirs.set(this.key(normRoot), []);
+    for(const entry of entries){
+      const rawPath = (typeof entry === 'string' ? entry : entry.path || '').replace(/^\.?\//, '');
+      const type = typeof entry === 'string' ? 'blob' : entry.type;
+      if(!rawPath || !rawPath.toLowerCase().startsWith(rootLc)) continue;
+      if(type === 'tree'){
+        const dKey = this.key(rawPath.endsWith('/') ? rawPath : rawPath + '/');
+        if(!dirs.has(dKey)) dirs.set(dKey, []);
+        continue;
+      }
+      if(type && type !== 'blob') continue;
+      const slash = rawPath.lastIndexOf('/');
+      const dir = rawPath.slice(0, slash + 1);
+      const name = rawPath.slice(slash + 1);
+      if(!name || name === '.DS_Store') continue;
+      files.set(this.key(rawPath), rawPath);
+      const dKey = this.key(dir);
+      if(!dirs.has(dKey)) dirs.set(dKey, []);
+      dirs.get(dKey).push(name);
+    }
+    return files.size > 0;
+  },
+  async _scanGitHub(root, files, dirs){
+    // Optional static manifest (array of paths like ["date/tsv/cards_1.tsv", ...]) avoids API rate limits if present
+    try{
+      const m = await fetch(encPath(root.replace(/\/?$/, '/') + 'manifest.json'));
+      if(m.ok){
+        const list = await m.json();
+        if(Array.isArray(list)) return this._populateFromPaths(root, list, files, dirs);
+      }
+    }catch(e){}
+
+    // Automatic recursive tree lookup for public GitHub Pages repos (e.g. casyanknss.github.io/FlashTOOLS/)
+    const owner = location.hostname.split('.')[0];
+    const repo = location.pathname.split('/').filter(Boolean)[0];
+    if(!owner || !repo) return false;
+    try{
+      const api = `https://github.com{encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/HEAD?recursive=1`;
+      const r = await fetch(api);
+      if(!r.ok) return false;
+      const data = await r.json();
+      if(!Array.isArray(data.tree)) return false;
+      return this._populateFromPaths(root, data.tree, files, dirs);
+    }catch(e){ return false; }
+  },
   async _visit(dir, files, dirs){
     let html;
     try{
@@ -1999,7 +2047,13 @@ const DataIndex = {
   scan(root = 'date/'){
     if(this._running) return this._running;
     this._running = (async () => {
-      const files = new Map(), dirs = new Map(), pending = [root];
+      const files = new Map(), dirs = new Map();
+      if(location.hostname.endsWith('.github.io')){
+        const ok = await this._scanGitHub(root, files, dirs);
+        this.files = files; this.dirs = dirs; this.available = ok;
+        return;
+      }
+      const pending = [root];
       let active = 0, ok = false;
       const worker = async () => {
         for(;;){
@@ -2016,6 +2070,7 @@ const DataIndex = {
     return this._running;
   }
 };
+
 const BG_EXTENSIONS = ['png'];
 /* First existing image among the given paths (relative to the HTML file) as a dataURL, else null. */
 async function fetchImageDataURL(paths){
