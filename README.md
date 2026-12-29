@@ -5,12 +5,13 @@
 Drop a spreadsheet (TSV) in a folder and FlashTOOLS turns it into vocabulary cards you can browse, quizzes you can take or print, and lesson sheets ready for the classroom — with images, audio and export to PNG, PDF and standalone HTML.
 
 Built around Indonesian ↔ Romanian / English, but it works with **any language pair** you put in your table. The interface itself speaks Romanian, English and Bahasa Indonesia.
-
-<!-- Add screenshots here, e.g.:
-![FlashCARD carousel](docs/screenshots/flashcard.png)
-![FlashQUIZ](docs/screenshots/quiz.png)
-![FlashCLASS lesson sheet](docs/screenshots/flashclass.png)
--->
+<img width="1070" height="951" alt="Screenshot 2026-10-20 at 20 57 34" src="https://github.com/user-attachments/assets/f78ef6a8-e248-45ee-80f2-82e2dd6057ee" />
+<img width="1260" height="1157" alt="Screenshot 2026-10-20 at 21 12 15" src="https://github.com/user-attachments/assets/328aecb3-71ad-408d-953c-80b5246fb625" />
+<img width="600" height="800" alt="105-lutung" src="https://github.com/user-attachments/assets/78efd237-bc75-406a-8e2d-72201d0b03ab" />
+<img width="600" height="800" alt="01-angsa" src="https://github.com/user-attachments/assets/e40cab78-a62a-482f-b0a1-415085c7d753" />
+<img width="1920" height="1080" alt="Screenshot 2026-10-20 at 21 05 52" src="https://github.com/user-attachments/assets/46b44c95-3ee1-4f19-9160-b1b1fa03143e" />
+<img width="1414" height="1123" alt="Screenshot 2026-10-20 at 23 15 35" src="https://github.com/user-attachments/assets/38a4f6f4-48ba-42ec-93ef-12d241e9243b" />
+<img width="1637" height="1117" alt="Screenshot 2026-10-06 at 14 56 28" src="https://github.com/user-attachments/assets/4140f7f7-2dcb-48ec-98ce-173269342cb6" />
 
 ---
 
